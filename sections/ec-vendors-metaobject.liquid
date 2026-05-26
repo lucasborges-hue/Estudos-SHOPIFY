@@ -1,0 +1,688 @@
+{%- liquid
+  assign metaobject_type = section.settings.metaobject_type | strip
+  assign vendor_definition = metaobjects[metaobject_type]
+  assign has_vendors = false
+
+  if vendor_definition != blank and vendor_definition.values.size > 0
+    assign has_vendors = true
+  endif
+-%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} {
+    --ec-vendors-columns-mobile: {{ section.settings.columns_mobile_count | plus: 0 }};
+    --ec-vendors-columns-desktop: {{ section.settings.columns_desktop }};
+    --ec-vendors-card-border: {{ section.settings.border_color }};
+    --ec-vendors-card-background: {{ section.settings.card_background_color }};
+    --ec-vendors-card-padding: {{ section.settings.card_padding }}px;
+    --ec-vendors-gap: 1.5rem;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__layout {
+    display: grid;
+    grid-template-columns: repeat(var(--ec-vendors-columns-mobile), minmax(0, 1fr));
+    gap: var(--ec-vendors-gap);
+  }
+
+  @media screen and (min-width: 750px) {
+    .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__layout {
+      grid-template-columns: repeat(var(--ec-vendors-columns-desktop), minmax(0, 1fr));
+    }
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__heading {
+    margin-bottom: 2rem;
+    max-width: 52rem;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__title {
+    margin: 0;
+    color: rgb(var(--color-foreground));
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__subtitle {
+    margin: 0.75rem 0 0;
+    color: rgba(var(--color-foreground), 0.75);
+    line-height: calc(1 + 0.4 / var(--font-body-scale));
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-height: 100%;
+    padding: var(--ec-vendors-card-padding);
+    border: 1px solid var(--ec-vendors-card-border);
+    border-radius: 2rem;
+    background: var(--ec-vendors-card-background);
+    box-sizing: border-box;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__card-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 6.2rem;
+    height: 6.2rem;
+    border-radius: 999px;
+    background: rgba(var(--color-foreground), 0.08);
+    overflow: hidden;
+    flex-shrink: 0;
+    color: rgb(var(--color-foreground));
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__avatar svg,
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__identity {
+    min-width: 0;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__name {
+    margin: 0;
+    font-size: clamp(2rem, 2.3vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__role {
+    margin: 0.4rem 0 0;
+    font-size: clamp(1.75rem, 2vw, 2.5rem);
+    line-height: 1.05;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: rgba(var(--color-foreground), 0.85);
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 5.6rem;
+    height: 5.6rem;
+    border-radius: 999px;
+    background: rgba(var(--color-foreground), 0.08);
+    color: rgb(var(--color-foreground));
+    flex-shrink: 0;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__badge svg {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-carousel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-label {
+    font-size: 1.8rem;
+    line-height: 1.2;
+    color: rgba(var(--color-foreground), 0.72);
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    min-height: 2.4rem;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-track {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-page {
+    flex: 0 0 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 0.1rem 0 0.2rem;
+    box-sizing: border-box;
+    scroll-snap-align: start;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-page {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__product-thumb {
+    aspect-ratio: 1;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(var(--color-foreground), 0.06);
+    display: inline-block;
+    border: 1px solid rgba(var(--color-foreground), 0.08);
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__product-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-dot {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 999px;
+    background: rgba(var(--color-foreground), 0.24);
+    cursor: pointer;
+    transition: transform 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+    flex: 0 0 auto;
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-dot[aria-current="true"] {
+    background: rgba(var(--color-foreground), 0.9);
+    transform: scale(1.15);
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__products-dot:hover {
+    background: rgba(var(--color-foreground), 0.55);
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__product-icon {
+    width: 2.2rem;
+    height: 2.2rem;
+    color: rgb(var(--color-foreground));
+  }
+
+  .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__empty-state {
+    padding: 2.5rem;
+    border: 1px dashed var(--ec-vendors-card-border);
+    border-radius: 1.8rem;
+    color: rgba(var(--color-foreground), 0.75);
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  @media screen and (max-width: 749px) {
+    .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__card-header {
+      grid-template-columns: auto 1fr;
+    }
+
+    .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__badge {
+      grid-column: 1 / -1;
+      justify-self: end;
+      margin-top: 0.25rem;
+      width: 4.8rem;
+      height: 4.8rem;
+    }
+
+    .ec-vendors-metaobject--{{ section.id }} .ec-vendors-metaobject__avatar {
+      width: 5.2rem;
+      height: 5.2rem;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="ec-vendors-metaobject ec-vendors-metaobject--{{ section.id }} page-width section-{{ section.id }}-padding isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}" data-ec-vendors-metaobject="{{ section.id }}">
+    {%- if section.settings.title != blank or section.settings.subtitle != blank -%}
+      <div class="ec-vendors-metaobject__heading">
+        {%- if section.settings.title != blank -%}
+          <h2 class="ec-vendors-metaobject__title inline-richtext {{ section.settings.heading_size }}">
+            {{ section.settings.title }}
+          </h2>
+        {%- endif -%}
+        {%- if section.settings.subtitle != blank -%}
+          <div class="ec-vendors-metaobject__subtitle rte">
+            {{ section.settings.subtitle }}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if has_vendors -%}
+      <div class="ec-vendors-metaobject__layout" role="list" aria-label="{{ section.settings.title | escape }}">
+        {%- for vendor in vendor_definition.values -%}
+          {%- liquid
+            assign vendor_name = vendor.name.value | default: vendor.title.value | default: vendor.full_name.value | default: vendor.system.handle
+            assign vendor_role = vendor.cargo.value | default: vendor.role.value | default: vendor.subtitle.value | default: vendor.job_title.value
+            assign vendor_avatar = vendor.avatar.value | default: vendor.image.value | default: vendor.photo.value | default: blank
+            assign vendor_products = blank
+            assign vendor_products_source = 'none'
+            if vendor.sold_products != blank and vendor.sold_products.value != blank
+              assign vendor_products = vendor.sold_products.value
+              assign vendor_products_source = 'sold_products'
+            elsif vendor.products != blank and vendor.products.value != blank
+              assign vendor_products = vendor.products.value
+              assign vendor_products_source = 'products'
+            elsif vendor.items != blank and vendor.items.value != blank
+              assign vendor_products = vendor.items.value
+              assign vendor_products_source = 'items'
+            endif
+            assign sold_icons_count = vendor.products_sold.value | default: vendor.sold_products.value | default: vendor.sales_count.value | default: 0 | plus: 0
+            assign sold_icons_count = sold_icons_count | at_most: 12
+          -%}
+
+          <article class="ec-vendors-metaobject__card{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}" role="listitem"{% if settings.animations_reveal_on_scroll %} data-cascade style="--animation-order: {{ forloop.index }};"{% endif %} data-vendor-products-source="{{ vendor_products_source }}" data-vendor-products-count="{{ vendor_products.size }}" data-vendor-products-debug="sold_products_resolved:{{ vendor.sold_products.value.size | default: 0 }}|sold_products_raw:{{ vendor.sold_products.size | default: 0 }}|products_resolved:{{ vendor.products.value.size | default: 0 }}|items_resolved:{{ vendor.items.value.size | default: 0 }}">
+            <div class="ec-vendors-metaobject__card-header">
+              <div class="ec-vendors-metaobject__avatar" aria-hidden="true">
+                {%- if vendor_avatar != blank -%}
+                  {{ vendor_avatar | image_url: width: 240 | image_tag: loading: 'lazy', class: 'ec-vendors-metaobject__avatar-image', alt: vendor_name | escape }}
+                {%- else -%}
+                  {{ 'icon-account.svg' | inline_asset_content }}
+                {%- endif -%}
+              </div>
+
+              <div class="ec-vendors-metaobject__identity">
+                {%- if vendor_name != blank -%}
+                  <h3 class="ec-vendors-metaobject__name">{{ vendor_name }}</h3>
+                {%- endif -%}
+
+                {%- if vendor_role != blank -%}
+                  <p class="ec-vendors-metaobject__role">{{ vendor_role }}</p>
+                {%- endif -%}
+              </div>
+
+              <div class="ec-vendors-metaobject__badge" aria-hidden="true">
+                {{ 'icon-box.svg' | inline_asset_content }}
+              </div>
+            </div>
+
+            <div class="ec-vendors-metaobject__products">
+              <span class="ec-vendors-metaobject__products-label">Produtos vendidos</span>
+
+              {%- if vendor_products != blank and vendor_products.size > 0 -%}
+                <div class="ec-vendors-metaobject__products-carousel" data-products-carousel>
+                  <div class="ec-vendors-metaobject__products-track" data-products-track aria-label="{{ vendor_products.size }} produtos do vendedor">
+                    {%- assign page_size = 8 -%}
+                    {%- assign page_last_index = page_size | minus: 1 -%}
+                    {%- for product in vendor_products -%}
+                      {%- assign rem = forloop.index0 | modulo: page_size -%}
+                      {%- if rem == 0 -%}
+                        <div class="ec-vendors-metaobject__products-page" data-products-page="{{ forloop.index0 | divided_by: page_size }}">
+                      {%- endif -%}
+
+                      {%- if product != blank -%}
+                        <a class="ec-vendors-metaobject__product-thumb" href="{{ product.url }}" aria-hidden="false">
+                          {%- if product.featured_media != blank -%}
+                            {{ product.featured_media | image_url: width: 320 | image_tag: loading: 'lazy', alt: product.title | escape }}
+                          {%- else -%}
+                            {{ 'icon-box.svg' | inline_asset_content }}
+                          {%- endif -%}
+                        </a>
+                      {%- endif -%}
+
+                      {%- if rem == page_last_index or forloop.last -%}
+                        </div>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+
+                  <div class="ec-vendors-metaobject__products-dots" data-products-dots data-products-count="{{ vendor_products.size }}" aria-label="Navegação dos produtos"></div>
+                </div>
+              {%- elsif sold_icons_count > 0 -%}
+                <div class="ec-vendors-metaobject__products-icons" aria-label="{{ sold_icons_count }} produtos vendidos">
+                  {%- for i in (1..sold_icons_count) -%}
+                    <span class="ec-vendors-metaobject__product-icon" aria-hidden="true">
+                      {{- 'icon-shirt.svg' | inline_asset_content -}}
+                    </span>
+                  {%- endfor -%}
+                </div>
+              {%- else -%}
+                <span class="ec-vendors-metaobject__empty-state">
+                  Nenhuma lista de produtos ou contagem foi informada para este vendedor.
+                </span>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <div class="ec-vendors-metaobject__empty-state">
+        Nenhum metaobject publicado foi encontrado para o tipo informado.
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-ec-vendors-metaobject="{{ section.id }}"]');
+
+    if (!root) return;
+
+    const carousels = root.querySelectorAll('[data-products-carousel]');
+
+    carousels.forEach((carousel) => {
+      const track = carousel.querySelector('[data-products-track]');
+      const dotsContainer = carousel.querySelector('[data-products-dots]');
+      const pages = Array.from(carousel.querySelectorAll('[data-products-page]'));
+
+      if (!track || !pages.length || !dotsContainer) return;
+
+      const pageSize = 8;
+      const totalItems = Number(dotsContainer.getAttribute('data-products-count')) || 0;
+      const pageCount = Math.ceil(totalItems / pageSize);
+      const vendorCard = carousel.closest('.ec-vendors-metaobject__card');
+
+      console.log('[ec-vendors] card source summary', {
+        source: vendorCard?.dataset.vendorProductsSource,
+        renderedCount: Number(vendorCard?.dataset.vendorProductsCount || 0),
+        debug: vendorCard?.dataset.vendorProductsDebug
+      });
+
+      if (vendorCard?.dataset.vendorProductsDebug) {
+        const debugPairs = Object.fromEntries(
+          vendorCard.dataset.vendorProductsDebug.split('|').map((pair) => {
+            const [key, value] = pair.split(':');
+            return [key, Number(value) || 0];
+          })
+        );
+
+        console.log('[ec-vendors] resolved vs raw counts', debugPairs);
+      }
+
+      console.log('[ec-vendors] carousel init', {
+        sectionId: '{{ section.id }}',
+        totalItems,
+        pageSize,
+        pageCount
+      });
+
+      const buildDots = () => {
+        dotsContainer.innerHTML = '';
+
+        if (pageCount <= 1) {
+          dotsContainer.hidden = true;
+          return;
+        }
+
+        dotsContainer.hidden = false;
+
+        for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'ec-vendors-metaobject__products-dot';
+          dot.setAttribute('data-product-page', String(pageIndex));
+          dot.setAttribute('aria-label', `Ir para a página ${pageIndex + 1} do carrossel`);
+          dot.setAttribute('aria-current', pageIndex === 0 ? 'true' : 'false');
+          dotsContainer.appendChild(dot);
+        }
+      };
+
+      buildDots();
+      const dots = Array.from(carousel.querySelectorAll('[data-product-page]'));
+
+      console.log('[ec-vendors] built dots/pages', {
+        pages: pages.length,
+        dots: dots.length,
+        itemHrefs: items.map(i => i.href).slice(0, 24)
+      });
+      const getDotPageIndex = (dot) => Number(dot.getAttribute('data-product-page')) || 0;
+
+      const scrollToPageIndex = (pageIndex) => {
+        const page = pages[pageIndex];
+
+        if (!page) return;
+
+        const targetLeft = Math.max(0, page.offsetLeft - track.offsetLeft);
+
+        track.scrollTo({
+          left: targetLeft,
+          behavior: 'smooth'
+        });
+      };
+
+      const setActiveDot = (index) => {
+        dots.forEach((dot) => {
+          const isActive = getDotPageIndex(dot) === index;
+          dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+        });
+      };
+
+      const getClosestDotIndex = () => {
+        const trackRect = track.getBoundingClientRect();
+        const targetLeft = trackRect.left + trackRect.width / 2;
+        let closestIndex = 0;
+        let closestDistance = Infinity;
+
+        pages.forEach((page, pageIndex) => {
+          const pageRect = page.getBoundingClientRect();
+          const pageCenter = pageRect.left + pageRect.width / 2;
+          const distance = Math.abs(pageCenter - targetLeft);
+
+          if (distance < closestDistance) {
+            closestDistance = distance;
+            closestIndex = pageIndex;
+          }
+        });
+
+        return closestIndex;
+      };
+
+      let ticking = false;
+
+      const updateFromScroll = () => {
+        if (ticking) return;
+
+        ticking = true;
+
+        requestAnimationFrame(() => {
+          const current = getClosestDotIndex();
+          console.log('[ec-vendors] scroll update active page', { current });
+          setActiveDot(current);
+          ticking = false;
+        });
+      };
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const pageIndex = getDotPageIndex(dot);
+          console.log('[ec-vendors] dot clicked', { pageIndex });
+
+          scrollToPageIndex(pageIndex);
+          setActiveDot(pageIndex);
+        });
+      });
+
+      if (pageCount > 1) {
+        track.addEventListener('scroll', updateFromScroll, { passive: true });
+        window.addEventListener('resize', updateFromScroll, { passive: true });
+        setActiveDot(getClosestDotIndex());
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Vendedores via metaobject",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "metaobject_type",
+      "label": "Tipo de metaobject",
+      "default": "store_vendor",
+      "info": "Use o tipo do metaobject sem o prefixo metaobjects."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "default": "Vendedores",
+      "label": "Título da seção"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subtitle",
+      "default": "Produtos, cargo e volume vendido carregados dinamicamente do Admin.",
+      "label": "Subtítulo da seção"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Tamanho do título",
+      "default": "h2",
+      "options": [
+        {
+          "value": "h2",
+          "label": "H2"
+        },
+        {
+          "value": "h1",
+          "label": "H1"
+        },
+        {
+          "value": "h0",
+          "label": "H0"
+        },
+        {
+          "value": "hxl",
+          "label": "HXL"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "label": "Itens por linha no desktop"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile_count",
+      "default": "1",
+      "label": "Itens por linha no mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24,
+      "label": "Espaçamento interno do card"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Cor da borda",
+      "default": "#d6b13e"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "Cor de fundo do card",
+      "default": "#fbf7ef"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Esquema de cores",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Espaçamento da seção"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Espaçamento superior",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Espaçamento inferior",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Vendedores via metaobject"
+    }
+  ]
+}
+{% endschema %}

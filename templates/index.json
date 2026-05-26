@@ -66,10 +66,28 @@
         "padding_top": 44,
         "padding_bottom": 36
       }
+    },
+    "ec_vendors_metaobject": {
+      "type": "ec-vendors-metaobject",
+      "settings": {
+        "metaobject_type": "store_vendor",
+        "title": "Vendedores",
+        "subtitle": "Produtos, cargo e volume vendido carregados dinamicamente do Admin.",
+        "heading_size": "h2",
+        "columns_desktop": 3,
+        "columns_mobile_count": "1",
+        "card_padding": 24,
+        "border_color": "#d6b13e",
+        "card_background_color": "#fbf7ef",
+        "color_scheme": "scheme-1",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
     }
   },
   "order": [
     "image_banner",
-    "featured_collection"
+    "featured_collection",
+    "ec_vendors_metaobject"
   ]
 }
